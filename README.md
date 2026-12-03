@@ -4,7 +4,7 @@
 
 ## 恢复交接资料
 
-五个分卷和校验文件保存在 `wyf027/leetcode-solu` 的公开分支 `qing-atlas-handoff`，分卷由 Git LFS 管理。准备约 9 GiB 可用磁盘空间，以同时保存分卷和解包结果。需要 `git-lfs`、`zstd`、`tar` 和 `sha256sum`。
+五个分卷和校验文件保存在 `wyf027/leetcode-solu` 的公开分支 `qing-atlas-handoff`，分卷由 Git LFS 管理。准备约 14 GiB 可用磁盘空间，用于下载分卷、Git LFS 缓存及解包。需要 `git-lfs`、`zstd`、`tar` 和 `sha256sum`。
 
 [交接分支文件](https://github.com/wyf027/leetcode-solu/tree/qing-atlas-handoff)
 
