@@ -4,19 +4,19 @@
 
 ## 恢复交接资料
 
-交接分支为 `wyf027/leetcode-solu` 的 `qing-atlas-handoff`。请下载指定发行版的五个分卷与校验文件。准备约 9 GiB 可用磁盘空间，以同时保存分卷和解包结果。解包需要 `zstd`、`tar` 和 `sha256sum`。
+五个分卷和校验文件保存在 `wyf027/leetcode-solu` 的公开分支 `qing-atlas-handoff`，分卷由 Git LFS 管理。准备约 9 GiB 可用磁盘空间，以同时保存分卷和解包结果。需要 `git-lfs`、`zstd`、`tar` 和 `sha256sum`。
 
-[GitHub Release 与全部附件](https://github.com/wyf027/leetcode-solu/releases/tag/qing-atlas-handoff-2026-12-03)
+[交接分支文件](https://github.com/wyf027/leetcode-solu/tree/qing-atlas-handoff)
 
-在新的工作目录中运行以下命令。公开发行版也可通过 Releases 页面直接下载附件。
+在新的工作目录中运行以下命令：
 
 ```bash
 set -euo pipefail
-mkdir -p qing-atlas-download
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --single-branch \
+  --branch qing-atlas-handoff https://github.com/wyf027/leetcode-solu.git qing-atlas-download
 cd qing-atlas-download
-gh release download qing-atlas-handoff-2026-12-03 \
-  --repo wyf027/leetcode-solu \
-  --pattern 'atlas.tar.zst.part-*' --pattern SHA256SUMS
+git lfs install --local
+git lfs pull --include='atlas.tar.zst.part-*' --exclude=''
 sha256sum -c SHA256SUMS
 mkdir -p restored
 cat atlas.tar.zst.part-0[0-4] | zstd -dc | tar -xf - -C restored
