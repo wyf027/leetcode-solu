@@ -36,3 +36,15 @@ python3 continuation/recover_outputs.py --merge-wang
 - 《中国现代国家的起源》按香港中文大学出版社第二版续作，ISBN 9789882373648。第 17 页最后一个完整句已配图，下一句跨到未取得的第 18 页。 [Google Play 同版试读](https://play.google.com/books/reader?id=O3o-EQAAQBAJ) · [Pubu 中文完整版](https://www.pubu.com.tw/ebook/659069)
 
 每批先确认原章内编号、印刷页码与完整句义，每句一张独立图。写入新版分书合订 PDF 后再更新缺号清单，保留原合订本以及章节书签。
+
+## 2026-12-04 服务器归档
+
+初始图册归档的五个分卷已在 GitHub 的交接分支校验。分卷文件名和 SHA-256 见该分支的 [SHA256SUMS](https://github.com/wyf027/leetcode-solu/blob/140c297eb1abefa919b5297fe2a9e6caac515056/SHA256SUMS)。原始图册继续使用原编号以及本目录的各书索引。
+
+需要恢复初始图册时，检出 [交接提交](https://github.com/wyf027/leetcode-solu/tree/140c297eb1abefa919b5297fe2a9e6caac515056)，运行以下命令。
+
+~~~sh
+git lfs pull --include='atlas.tar.zst.part-*' --exclude=''
+sha256sum -c SHA256SUMS
+cat atlas.tar.zst.part-{00,01,02,03,04} | zstd -dc | tar -xf -
+~~~
