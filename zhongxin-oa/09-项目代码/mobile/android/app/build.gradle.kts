@@ -1,3 +1,5 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -38,6 +40,17 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+// file_picker 8.3.7 defaults to API 34. Its Flutter lifecycle dependency needs the app's newer compile SDK.
+rootProject.findProject(":file_picker")?.let { filePicker ->
+    filePicker.pluginManager.withPlugin("com.android.library") {
+        filePicker.extensions.configure<LibraryAndroidComponentsExtension> {
+            finalizeDsl { library ->
+                library.compileSdk = flutter.compileSdkVersion
+            }
         }
     }
 }

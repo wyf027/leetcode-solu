@@ -26,10 +26,11 @@ class OaiApi {
     : _client = client ?? http.Client(),
       _origin =
           origin ??
-          (kIsWeb
-              ? Uri.base
-              : Uri.parse(const String.fromEnvironment('OAI_API_ORIGIN')));
+          (kIsWeb && _configuredOrigin.isEmpty
+              ? Uri.base.replace(path: '')
+              : Uri.parse(_configuredOrigin));
 
+  static const _configuredOrigin = String.fromEnvironment('OAI_API_ORIGIN');
   static const _secure = FlutterSecureStorage();
   static const _tokenKey = 'oai.session';
   final http.Client _client;
@@ -54,7 +55,10 @@ class OaiApi {
     if (!_origin.hasScheme) {
       throw ApiError('应用尚未配置审批服务地址');
     }
-    return _origin.resolve('/api/v1$path').replace(queryParameters: query);
+    final prefix = _origin.path.replaceFirst(RegExp(r'/+$'), '');
+    return _origin
+        .resolve('/')
+        .replace(path: '$prefix/api/v1$path', queryParameters: query);
   }
 
   String customer(String id, String path) =>

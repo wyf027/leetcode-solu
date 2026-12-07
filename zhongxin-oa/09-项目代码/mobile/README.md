@@ -15,7 +15,9 @@ flutter build web --release --base-href /mobile/ --no-web-resources-cdn
 
 ## iPhone 与 Android
 
-原生构建指定 API 的 HTTPS 站点地址，例如 `flutter build apk --dart-define=OAI_API_ORIGIN=https://oa.example.com`。iPhone 构建应在装有 Xcode 和签名配置的 macOS 上进行。
+Android 发布构建使用 JDK 21 运行 Gradle 和发布检查，应用的 JVM 编译目标为 17。
+
+原生构建指定 API 的 HTTPS 站点地址，例如 `flutter build apk --dart-define=OAI_API_ORIGIN=https://oa.example.com`。如果反向代理使用路径前缀，将前缀一并写入，例如 `https://oa.example.com/oai`。iPhone 构建应在装有 Xcode 和签名配置的 macOS 上进行。
 
 设备推送使用 Firebase Cloud Messaging。分别注册 Android 应用 `cn.oai.oai_mobile` 和 iOS 应用 `cn.oai.oaiMobile`，并为原生冷启动配置平台文件。
 
