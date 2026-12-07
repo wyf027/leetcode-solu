@@ -1,0 +1,42 @@
+name: OA iOS build verification
+on:
+  push:
+    branches: [codex/oai-ios-build-verification]
+permissions:
+  contents: read
+jobs:
+  ios:
+    name: Flutter iOS release without signing
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout the verification commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install Flutter 3.50.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          archive="$RUNNER_TEMP/flutter-macos-arm64.zip"
+          curl --fail --silent --show-error --location --retry 4 --output "$archive" https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.2-stable.zip
+          printf '%s  %s\n' b68ccf5b6632f71ab0c8c7071e9e5017880933a311c164a51c7d03719f7d9578 "$archive" | shasum -a 256 -c -
+          ditto -x -k "$archive" "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build the unsigned iPhone app
+        working-directory: zhongxin-oa/09-项目代码/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter --version
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --no-codesign --dart-define=OAI_API_ORIGIN=https://aihire-test.succaiss.com/oai
+          app=build/ios/iphoneos/Runner.app
+          test -x "$app/Runner"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
+          lipo -archs "$app/Runner"
