@@ -1,0 +1,37 @@
+name: Library
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+      - run: python3 scripts/library.py check
+      - run: node --check docs/library.js
+      - if: github.event_name == 'pull_request'
+        run: git diff --exit-code -- README.md INDEX.md TOPICS.md docs/data.js
+  refresh:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 scripts/library.py build
+          git add README.md INDEX.md TOPICS.md docs/data.js
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh library indexes'
+          git push origin HEAD:main
